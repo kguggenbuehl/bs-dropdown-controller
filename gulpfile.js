@@ -14,8 +14,8 @@ gulp.task('serve', function() {
     browserSync.init({
         // watch: true,
         server: true,
-        files: ["css/*.css", "js/*.js", "*.html"],
-        index: "default.html",
+        files: ["src/css/*.css", "src/js/*.js", "src/*.html"],
+        index: "src/default.html",
         browser: "google chrome",
         notify: false,
         injectChanges: false,

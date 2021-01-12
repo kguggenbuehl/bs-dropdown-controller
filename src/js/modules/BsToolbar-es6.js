@@ -126,7 +126,7 @@ export class BsToolbar {
         this.showHideBackground();
     };
     // zeigt/versteckt den Hintergrund, je nachdem was in der Config der Stand ist
-    showHideBackground = function () {
+    showHideBackground() {
         if (this.backgroundVisible) {
             $(this.config.toolbarBackground).fadeIn(200);
         } else {
