@@ -105,13 +105,15 @@ export class BsToolbar {
                         }
                     }
                 }.bind(this));
-                $(item.btn + ', ' + item.content).focusout(function (e) {
-                    const focused = document.activeElement;
-                    if ($.contains(focused, e.relatedTarget)) {
-                        return;
-                    }
-                    this.hideAll();
-                }.bind(this));
+                if(!item.typeConfig.hasBackground) {
+                    $(item.btn + ', ' + item.content).focusout(function (e) {
+                        const focused = document.activeElement;
+                        if ($.contains(focused, e.relatedTarget)) {
+                            return;
+                        }
+                        this.hideAll();
+                    }.bind(this));
+                }
             } else {
                 $(item.content).slideUp(200);
                 $(item.btn).removeClass('active').attr('aria-expanded', 'false');
