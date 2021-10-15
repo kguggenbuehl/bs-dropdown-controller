@@ -1,15 +1,34 @@
-'use strict';
-import {BsToolbar} from './modules/BsToolbar-es6.js';
+// import {BsDropdownController} from './modules/BsDropdownController.js';
 
-$(document).ready(function (e) {
+$(document).ready(function () {
     // Toolbar initialisieren
-    // Pro zusammenhängender Toolbar eine Institution
-    const bsToolbar = new BsToolbar([
-        {btn: '.js-hamburger', content: '.mobilenav__container', visible: false, type: 'mobilenav'},
-        {btn: '.js-searchform__toggle-btn', content: '.js-searchform__input-submit-container', visible: false, type: 'search'}
+    // Pro zusammenhängender Toolbar eine Instanz
+    const bsToolbar = new BsDropdownController( dropdownItems = [
+        {
+            type: 'mobilenav',
+            btn: '.js-hamburger',
+            content: '.mobilenav__container',
+            visible: false
+        },
+        {
+            type: 'search',
+            btn: '.js-searchform__toggle-btn',
+            content: '.js-searchform__input-submit-container',
+            visible: false
+        }
     ]);
-    const bsDropdown = new BsToolbar([
-        {btn: '.js-dropdown__btn--toplinks', content: '.js-dropdown__lst--toplinks', visible: false, type: 'dropdown'},
-        {btn: '.js-dropdown__btn--direktzugriff', content: '.js-dropdown__lst--direktzugriff', visible: false, type: 'dropdown'}
+    const bsDropdown = new BsDropdownController( dropdownItems = [
+        {
+            type: 'dropdown',
+            btn: '.js-dropdown__btn--toplinks',
+            content: '.js-dropdown__lst--toplinks',
+            visible: false
+        },
+        {
+            type: 'dropdown',
+            btn: '.js-dropdown__btn--direktzugriff',
+            content: '.js-dropdown__lst--direktzugriff',
+            visible: false
+        }
     ]);
 });

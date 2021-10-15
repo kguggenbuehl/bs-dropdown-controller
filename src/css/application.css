@@ -1338,7 +1338,7 @@ ul.gallery-magnific img {
 
 /* =modules
 --------------------------------------------------------------- */
-.js-toolbar-bg {
+.js-BsDropdownController-bg {
 	position:fixed; 
     top:0;
     right:0;
@@ -1346,4 +1346,8 @@ ul.gallery-magnific img {
     left:0;
     background:rgba(0,0,0,0.2);
     display:none
+}
+.searchform__toggle-btn {
+	position: relative;
+	z-index: 2;
 }
