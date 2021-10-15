@@ -96,6 +96,13 @@ export class BsDropdownController {
                             return false;
                         }
                     }
+                    if (e.shiftKey && e.key === 'Tab') {
+                        if ($(e.target).hasClass(this.dropdownItems[index].btn.substring(1)) && $(this.dropdownItems[index].content).is(':visible')) {
+                            e.preventDefault();
+                            this.getLastFocusableElement(this.dropdownItems[index].content).focus();
+                            return false;
+                        }
+                    }
                 }.bind(this));
                 if(!item.typeConfig.hasBackground) {
                     $(item.btn + ', ' + item.content).focusout(function (e) {

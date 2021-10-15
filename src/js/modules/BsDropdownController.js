@@ -109,10 +109,17 @@ function BsDropdownController(dropdownItems, config) {
                         $(this.dropdownItems[index].btn).focus();
                         return false;
                     }
-                    if (e.key === 'Tab') {
+                    if (!e.shiftKey && e.key === 'Tab') {
                         if (e.target === this.getLastFocusableElement(this.dropdownItems[index].content)) {
                             e.preventDefault();
                             $(this.dropdownItems[index].btn).focus();
+                            return false;
+                        }
+                    }
+                    if (e.shiftKey && e.key === 'Tab') {
+                        if ($(e.target).hasClass(this.dropdownItems[index].btn.substring(1)) && $(this.dropdownItems[index].content).is(':visible')) {
+                            e.preventDefault();
+                            this.getLastFocusableElement(this.dropdownItems[index].content).focus();
                             return false;
                         }
                     }
