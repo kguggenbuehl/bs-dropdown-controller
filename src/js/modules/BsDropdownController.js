@@ -134,6 +134,9 @@ function BsDropdownController(dropdownItems, config) {
                         this.hideAllDropdowns();
                     }.bind(this));
                 }
+                if (item.typeConfig.type === 'search') {
+                    $(item.content).find('input[type=search]').focus();
+                }
             } else {
                 $(item.content).slideUp(200);
                 $(item.btn).removeClass('active').attr('aria-expanded', 'false');
