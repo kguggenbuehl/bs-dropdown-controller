@@ -199,7 +199,7 @@ function BsDropdownController(dropdownItems, config) {
     this.getLastFocusableElement = function (containerClass) {
         const containerElement = document.querySelector(containerClass);
         const focusableElements = containerElement.querySelectorAll(
-            'a, button, input, textarea, select, details, [tabindex]:not([tabindex="-1"])'
+            'a, button, input:not([type="hidden"], textarea, select, details, [tabindex]:not([tabindex="-1"])'
         );
         return focusableElements[focusableElements.length - 1];
     };
