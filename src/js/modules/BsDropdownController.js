@@ -103,6 +103,7 @@ function BsDropdownController(dropdownItems, config) {
             if (item.visible) {
                 $(item.content).slideDown(200);
                 $(item.btn).addClass('active').attr('aria-expanded', 'true');
+                $('html').addClass('js-' + item.type + '-active');
                 $(item.btn + ', ' + item.content).on('keydown', function (e) {
                     if (e.key === 'Escape') {
                         this.hideAllDropdowns();
@@ -140,6 +141,7 @@ function BsDropdownController(dropdownItems, config) {
             } else {
                 $(item.content).slideUp(200);
                 $(item.btn).removeClass('active').attr('aria-expanded', 'false');
+                $('html').removeClass('js-' + item.type + '-active');
             }
         }
     };
