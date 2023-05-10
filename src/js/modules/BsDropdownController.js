@@ -1,9 +1,9 @@
 function BsDropdownController(dropdownItems, config) {
     this.config = {
-        toolbarBackground: '.js-BsDropdownController-bg',
+        toolbarBackground: '.mobilenav__bg',
         typeConfig: [
-            {type: 'mobilenav', hasBackground: true, skiplinkToModify: 'a[href="#mainnav"]'},
-            {type: 'search', hasBackground: true, skiplinkToModify: 'a[href="#search-input"]'},
+            {type: 'mobilenav', hasBackground: false, skiplinkToModify: 'a[href="#mainnav"]'},
+            {type: 'search', hasBackground: false, skiplinkToModify: 'a[href="#search-input"]'},
             {type: 'dropdown', hasBackground: false }
         ]
     };
@@ -86,7 +86,7 @@ function BsDropdownController(dropdownItems, config) {
         }
         if (searchItem) {
             $(searchItem.typeConfig.skiplinkToModify).on('click', function (e) {
-                if (!this.isElementVisible(searchItem.content)) {
+                if (this.isElementVisible(searchItem.btn)) {
                     $(searchItem.btn).click();
                 }
             }.bind(this));
@@ -101,9 +101,8 @@ function BsDropdownController(dropdownItems, config) {
             const item = this.dropdownItems[i];
             const index = i;
             if (item.visible) {
-                $(item.content).slideDown(200);
+                $(item.content).fadeIn(200);
                 $(item.btn).addClass('active').attr('aria-expanded', 'true');
-                $('html').addClass('js-' + item.type + '-active');
                 $(item.btn + ', ' + item.content).on('keydown', function (e) {
                     if (e.key === 'Escape') {
                         this.hideAllDropdowns();
@@ -126,22 +125,22 @@ function BsDropdownController(dropdownItems, config) {
                     }
                 }.bind(this));
                 if (!item.typeConfig.hasBackground) {
-                    $(item.btn + ', ' + item.content).focusout(function (e) {
-                        const content = document.querySelector(item.content);
-                        const btn = document.querySelector(item.btn);
-                        if ($.contains(content, e.relatedTarget) || (btn === e.relatedTarget)) {
+                    $(document).on("click", function(e){
+                        if(!item.visible) return; // nur wenn das item sichtbar ist, sonst gibts ein durcheinander
+                        var target = $(e.target);
+                        if(target.closest(item.btn).length || target.closest(item.content).length) {
                             return;
+                        } else {
+                            this.hideAllDropdowns();
                         }
-                        this.hideAllDropdowns();
                     }.bind(this));
                 }
                 if (item.typeConfig.type === 'search') {
                     $(item.content).find('input[type=search]').focus();
                 }
             } else {
-                $(item.content).slideUp(200);
+                $(item.content).fadeOut(200);
                 $(item.btn).removeClass('active').attr('aria-expanded', 'false');
-                $('html').removeClass('js-' + item.type + '-active');
             }
         }
     };
@@ -201,9 +200,14 @@ function BsDropdownController(dropdownItems, config) {
     this.getLastFocusableElement = function (containerClass) {
         const containerElement = document.querySelector(containerClass);
         const focusableElements = containerElement.querySelectorAll(
-            'a, button, input:not([type="hidden"], textarea, select, details, [tabindex]:not([tabindex="-1"])'
+            'a, button, input, textarea, select, details, [tabindex]:not([tabindex="-1"])'
         );
-        return focusableElements[focusableElements.length - 1];
+        const filtered = [];
+        // only visible elements!
+        focusableElements.forEach((elem) => {
+            if(elem.offsetWidth > 0 && elem.offsetHeight > 0) filtered.push(elem);
+        });
+        return filtered[filtered.length - 1];
     };
     this.init(dropdownItems, config);
 }
