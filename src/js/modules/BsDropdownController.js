@@ -1,9 +1,12 @@
 function BsDropdownController(dropdownItems, config) {
     this.config = {
         toolbarBackground: '.js-BsDropdownController-bg',
+        slideTime: 200,
+        mobileBreakpoint: 768,
         typeConfig: [
             {type: 'mobilenav', hasBackground: true, skiplinkToModify: 'a[href="#mainnav"]'},
             {type: 'search', hasBackground: true, skiplinkToModify: 'a[href="#search-input"]'},
+            {type: 'dropdown-with-background', hasBackground: true },
             {type: 'dropdown', hasBackground: false }
         ]
     };
@@ -101,7 +104,7 @@ function BsDropdownController(dropdownItems, config) {
             const item = this.dropdownItems[i];
             const index = i;
             if (item.visible) {
-                $(item.content).slideDown(200);
+                $(item.content).slideDown(this.config.slideTime);
                 $(item.btn).addClass('active').attr('aria-expanded', 'true');
                 $('html').addClass('js-' + item.type + '-active');
                 $(item.btn + ', ' + item.content).on('keydown', function (e) {
@@ -139,9 +142,13 @@ function BsDropdownController(dropdownItems, config) {
                     $(item.content).find('input[type=search]').focus();
                 }
             } else {
-                $(item.content).slideUp(200);
-                $(item.btn).removeClass('active').attr('aria-expanded', 'false');
-                $('html').removeClass('js-' + item.type + '-active');
+                if (item.type === 'search' && $(window).width() > this.config.mobileBreakpoint) {
+                    continue;
+                } else {
+                    $(item.content).slideUp(this.config.slideTime);
+                    $(item.btn).removeClass('active').attr('aria-expanded', 'false');
+                    $('html').removeClass('js-' + item.type + '-active');
+                }
             }
         }
     };
@@ -192,9 +199,9 @@ function BsDropdownController(dropdownItems, config) {
     // zeigt/versteckt den Hintergrund, je nachdem was in der Config der Stand ist
     this.toggleBackground = function () {
         if (this.backgroundVisible) {
-            $(this.config.toolbarBackground).fadeIn(200);
+            $(this.config.toolbarBackground).fadeIn(this.config.slideTime);
         } else {
-            $(this.config.toolbarBackground).fadeOut(200);
+            $(this.config.toolbarBackground).fadeOut(this.config.slideTime);
         }
     };
     // gibt das letzte fokusierbare Element zurück

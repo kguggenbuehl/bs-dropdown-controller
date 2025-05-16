@@ -3,7 +3,7 @@
 $(document).ready(function () {
     // Toolbar initialisieren
     // Pro zusammenhängender Toolbar eine Instanz
-    const bsToolbar = new BsDropdownController( dropdownItems = [
+    const bsToolbar = new BsDropdownController(( dropdownItems = [
         {
             type: 'mobilenav',
             btn: '.js-hamburger',
@@ -15,9 +15,16 @@ $(document).ready(function () {
             btn: '.js-searchform__toggle-btn',
             content: '.js-searchform__input-submit-container',
             visible: false
+        },
+        {
+            type: 'dropdown-with-background',
+            btn: '.js-languageswitch__btn',
+            content: '.js-languageswitch__dropdown',
+            visible: false
         }
-    ]);
-    const bsDropdown = new BsDropdownController( dropdownItems = [
+    ]), (config = { mobileBreakpoint: 620 }));
+
+    const bsDropdown = new BsDropdownController(( dropdownItems = [
         {
             type: 'dropdown',
             btn: '.js-dropdown__btn--toplinks',
@@ -30,5 +37,5 @@ $(document).ready(function () {
             content: '.js-dropdown__lst--direktzugriff',
             visible: false
         }
-    ]);
+    ]), (config = { mobileBreakpoint: 620 }));
 });
