@@ -1,5 +1,3 @@
-// import {BsDropdownController} from './modules/BsDropdownController.js';
-
 $(document).ready(function () {
     // Toolbar initialisieren
     // Pro zusammenhängender Toolbar eine Instanz
