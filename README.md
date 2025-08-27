@@ -5,8 +5,9 @@ Was es macht:
 * Es können Buttons definiert werden, welche ein Dropdown öffnen/schliessen. (Suche, Hamburger, Dropdowns)
 
 ## Initialisierung
-Die Toolbar kann im custom.js folgendermassen initialisiert werden:
-`
+Das `BsDropdownController.js` kann im Footer geladen werden. Die Toolbar kann im custom.js folgendermassen initialisiert werden:
+
+```
 const bsToolbar = new BsDropdownController(( dropdownItems = [
     {
         type: 'mobilenav',
@@ -33,7 +34,7 @@ const bsToolbar = new BsDropdownController(( dropdownItems = [
         visible: false
     }
 ]), (config = { mobileBreakpoint: 620, toolbarBackground: '.js-BsDropdownController-bg', slideTime: 200, }));
-`
+```
 Alle Elemente einer Instanz des 'BsDropdownController' spielen so zusammen, dass andere Dropdowns geschlossen werden, wenn ein anderes geöffnet wird.
 
 Als Typen können die `mobilenav` (Skiplink wird angepasst), `search` (Skiplink wird angepasst und Suchbutton reagiert auf mobilebreakpoint) und normale Dropdowns mit oder ohne Background gesetzt werden. Hat ein Dropdown ein Background, wird es nur über den Klick auf eben diesen geschlossen. Hat ein Dropdown keinen Background wird es geschlossen, sobald der Fokus ausserhalb ist.
