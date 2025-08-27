@@ -1,4 +1,4 @@
-// V 1.0
+// Version 1.0
 function BsDropdownController(dropdownItems, config) {
     this.config = {
         toolbarBackground: '.js-BsDropdownController-bg',

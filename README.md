@@ -6,33 +6,34 @@ Was es macht:
 
 ## Initialisierung
 Die Toolbar kann im custom.js folgendermassen initialisiert werden:
-    const bsToolbar = new BsDropdownController(( dropdownItems = [
-        {
-            type: 'mobilenav',
-            btn: '.js-hamburger',
-            content: '.mobilenav__container',
-            visible: false
-        },
-        {
-            type: 'search',
-            btn: '.js-searchform__toggle-btn',
-            content: '.js-searchform__input-submit-container',
-            visible: false
-        },
-        {
-            type: 'dropdown-with-background',
-            btn: '.js-languageswitch__btn',
-            content: '.js-languageswitch__dropdown',
-            visible: false
-        },
-        {
-            type: 'dropdown',
-            btn: '.js-dropdown-btn',
-            content: '.js-dropdown__dropdown',
-            visible: false
-        }
-    ]), (config = { mobileBreakpoint: 620, toolbarBackground: '.js-BsDropdownController-bg', slideTime: 200, }));
-
+`
+const bsToolbar = new BsDropdownController(( dropdownItems = [
+    {
+        type: 'mobilenav',
+        btn: '.js-hamburger',
+        content: '.mobilenav__container',
+        visible: false
+    },
+    {
+        type: 'search',
+        btn: '.js-searchform__toggle-btn',
+        content: '.js-searchform__input-submit-container',
+        visible: false
+    },
+    {
+        type: 'dropdown-with-background',
+        btn: '.js-languageswitch__btn',
+        content: '.js-languageswitch__dropdown',
+        visible: false
+    },
+    {
+        type: 'dropdown',
+        btn: '.js-dropdown-btn',
+        content: '.js-dropdown__dropdown',
+        visible: false
+    }
+]), (config = { mobileBreakpoint: 620, toolbarBackground: '.js-BsDropdownController-bg', slideTime: 200, }));
+`
 Alle Elemente einer Instanz des 'BsDropdownController' spielen so zusammen, dass andere Dropdowns geschlossen werden, wenn ein anderes geöffnet wird.
 
 Als Typen können die `mobilenav` (Skiplink wird angepasst), `search` (Skiplink wird angepasst und Suchbutton reagiert auf mobilebreakpoint) und normale Dropdowns mit oder ohne Background gesetzt werden. Hat ein Dropdown ein Background, wird es nur über den Klick auf eben diesen geschlossen. Hat ein Dropdown keinen Background wird es geschlossen, sobald der Fokus ausserhalb ist.
@@ -55,4 +56,4 @@ Weiter werden ein Button und ein Content erwartet und, ob das Menu/Dropdown beim
 
 ## Versionen
 Es sind bereits verschiedene Versionen im Einsatz, zum Teil customized. 
-* V 1.0: 27.08.2025
+* **1.0:** 27.08.2025
