@@ -1,6 +1,7 @@
-// Version 1.0
-function BsDropdownController(dropdownItems, config) {
-    this.config = {
+// Version 1.1
+class BsDropdownController {
+    
+    static DEFAULT_CONFIG = {
         toolbarBackground: '.js-BsDropdownController-bg',
         slideTime: 200,
         mobileBreakpoint: 768,
@@ -10,19 +11,20 @@ function BsDropdownController(dropdownItems, config) {
             {type: 'dropdown-with-background', hasBackground: true },
             {type: 'dropdown', hasBackground: false }
         ]
-    };
-    this.dropdownItems = [];
-    this.backgroundVisible = false;
-    this.backgroundAdded = false;
+    }
+    
+    constructor(dropdownItems = [], config = {}) {
 
-    // überschreibt Config, wenn mitgegeben
-    // initialisiert BsDropdownController-Instanz
-    this.init = function (dropdownItems, config) {
-        if (config) {
-            for (let prop in config) {
-                this.config[prop] = config[prop];
-            }
-        }
+        // überschreibt Config, wenn mitgegeben
+        this.config = {
+            ...BsDropdownController.DEFAULT_CONFIG,
+            ...config
+        };
+        this.backgroundVisible = false;
+        this.backgroundAdded = false;
+        this.dropdownItems = [];
+
+        // initialisiert BsDropdownController-Instanz
         if (dropdownItems) {
             // pusht mitgegebene items in dropdownitems
             for (let i = 0; i < dropdownItems.length; i++) {
@@ -35,38 +37,86 @@ function BsDropdownController(dropdownItems, config) {
                 }
                 this.dropdownItems.push(item);
             }
-            this.addDOMElements();
-            this.addEventHandler();
-            this.modifySkiplinks();
+            this.init();
         }
-    };
+    }
+
+    init() {
+        this.addDOMElements();
+        this.addEventHandler();
+        this.modifySkiplinks();
+    }
+    
     // fügt Background hinzu, falls gewünscht
     // fügt click-handler an background
-    this.addDOMElements = function () {
+    addDOMElements() {
         for (let i = 0; i < this.dropdownItems.length; i++) {
             const item = this.dropdownItems[i];
             if (item.typeConfig.hasBackground && !this.backgroundAdded) {
-                $('body').append('<div class="' + this.config.toolbarBackground.slice(1) + '"></div>');
+                const bg = document.createElement('div');
+                bg.className = this.config.toolbarBackground.replace('.', '');
+                document.body.append(bg);
                 this.backgroundAdded = true;
-                $(this.config.toolbarBackground).on('click', function () {
+                document.querySelector(this.config.toolbarBackground).addEventListener('click',  () => {
                     this.hideAllDropdowns();
-                }.bind(this));
+                });
             }
         }
     };
     // fügt event-handler den Buttons hinzu
-    this.addEventHandler = function () {
+    addEventHandler() {
         for (let i = 0; i < this.dropdownItems.length; i++) {
             const item = this.dropdownItems[i];
             const index = i;
-            $(item.btn).on('click', function () {
+            const itemBtn = document.querySelector(item.btn);
+            const itemContent = document.querySelector(item.content);
+
+            itemBtn.addEventListener('click', () => {
                 this.toggleContent(index);
-            }.bind(this));
+            });
+
+            [itemBtn, itemContent].forEach((item) => {
+                    item.addEventListener('keydown', (e) => {
+                        if (e.key === 'Escape') {
+                            this.hideAllDropdowns();
+                            document.querySelector(this.dropdownItems[index].btn).focus();
+                            return false;
+                        }
+                        if (!e.shiftKey && e.key === 'Tab') {
+                            if (e.target === this.getLastFocusableElement(this.dropdownItems[index].content)) {
+                                e.preventDefault();
+                                document.querySelector(this.dropdownItems[index].btn).focus();
+                                return false;
+                            }
+                        }
+                        if (e.shiftKey && e.key === 'Tab') {
+                            if (e.target.classList.contains(this.dropdownItems[index].btn.substring(1)) && this.isElementVisible(this.dropdownItems[index].content)) {
+                                e.preventDefault();
+                                this.getLastFocusableElement(this.dropdownItems[index].content).focus();
+                                return false;
+                            }
+                        }
+                    });
+                })
+                if (!item.typeConfig.hasBackground) {
+                    [itemBtn, itemContent].forEach((element) => {
+                        element.addEventListener("focusout", (e) => {
+                            // return wenn neuer Fokus ist innerhalb Dropdowns oder ein Button dieser BsDropdown-Instanz
+                            let relatedTargetClassesString = e.relatedTarget ? e.relatedTarget.classList.toString() : [];
+                            let dropdownItemsIsRelatedTarget = this.dropdownItems.filter((item) => relatedTargetClassesString.includes(item.btn.slice(1))).length > 0 ? true : false;
+                            if (itemContent.contains(e.relatedTarget) || dropdownItemsIsRelatedTarget) {
+                                return;
+                            }
+                            this.hideAllDropdowns();
+                        });
+                    })
+                }
+
         }
     };
     // Skiplink für Navigation modifizieren, wenn Mobilenav sichtbar ist
     // Skiplink für Suche modifizieren, wenn die Suche ausgeblendet wird
-    this.modifySkiplinks = function () {
+    modifySkiplinks() {
         let mobileNavItem;
         let searchItem;
         for (let i = 0; i < this.dropdownItems.length; i++) {
@@ -79,82 +129,66 @@ function BsDropdownController(dropdownItems, config) {
             }
         }
         if (mobileNavItem) {
-            $(mobileNavItem.typeConfig.skiplinkToModify).on('click', function (e) {
+            document.querySelector(mobileNavItem.typeConfig.skiplinkToModify).addEventListener('click', (e) => {
                 if (this.isElementVisible(mobileNavItem.btn)) {
                     e.preventDefault();
-                    $(mobileNavItem.btn).click();
-                    $(mobileNavItem.content).find('li:first-child>a').focus();
+                    document.querySelector(mobileNavItem.btn).click();
+                    document.querySelector(mobileNavItem.content + ' li:first-child>a').focus();
                     return false;
                 }
-            }.bind(this));
+            });
         }
         if (searchItem) {
-            $(searchItem.typeConfig.skiplinkToModify).on('click', function (e) {
+            document.querySelector(searchItem.typeConfig.skiplinkToModify).addEventListener('click', (e) => {
                 if (!this.isElementVisible(searchItem.content)) {
-                    $(searchItem.btn).click();
+                    document.querySelector(searchItem.btn).click();
                 }
-            }.bind(this));
+            });
         }
     };
     // aktualisiert view gemäss state der items
     // setzt event-handlers für Tab (beim letzten Element wieder auf den Button)
     // setzt event-handlers für Esc (schliessen des Contents)
     // setzt event-handler für focusout, wenn kein Background da ist (schliessen des Contents)
-    this.updateView = function () {
+    updateView() {
         for (let i = 0; i < this.dropdownItems.length; i++) {
             const item = this.dropdownItems[i];
             const index = i;
+            const itemBtn = document.querySelector(item.btn);
+            const itemContent = document.querySelector(item.content);
+
+            //slide down vom helper.js
+            let slider = new globalThis.helperJs.dom.SlideElement(globalThis.helperJs.dom.SlideElement.createAnimateElement(), itemContent);
+
             if (item.visible) {
-                $(item.content).slideDown(this.config.slideTime);
-                $(item.btn).addClass('active').attr('aria-expanded', 'true');
-                $('html').addClass('js-' + item.type + '-active');
-                $(item.btn + ', ' + item.content).on('keydown', function (e) {
-                    if (e.key === 'Escape') {
-                        this.hideAllDropdowns();
-                        $(this.dropdownItems[index].btn).focus();
-                        return false;
-                    }
-                    if (!e.shiftKey && e.key === 'Tab') {
-                        if (e.target === this.getLastFocusableElement(this.dropdownItems[index].content)) {
-                            e.preventDefault();
-                            $(this.dropdownItems[index].btn).focus();
-                            return false;
-                        }
-                    }
-                    if (e.shiftKey && e.key === 'Tab') {
-                        if ($(e.target).hasClass(this.dropdownItems[index].btn.substring(1)) && $(this.dropdownItems[index].content).is(':visible')) {
-                            e.preventDefault();
-                            this.getLastFocusableElement(this.dropdownItems[index].content).focus();
-                            return false;
-                        }
-                    }
-                }.bind(this));
-                if (!item.typeConfig.hasBackground) {
-                    $(item.btn + ', ' + item.content).focusout(function (e) {
-                        const content = document.querySelector(item.content);
-                        const btn = document.querySelector(item.btn);
-                        if ($.contains(content, e.relatedTarget) || (btn === e.relatedTarget)) {
-                            return;
-                        }
-                        this.hideAllDropdowns();
-                    }.bind(this));
-                }
+
+                //$(itemContent).slideDown(this.config.slideTime);
+                slider.down()
+
+                itemBtn.classList.add('active');
+                itemBtn.setAttribute('aria-expanded', 'true');
+                document.querySelector('html').classList.add('js-' + item.type + '-active');
+
                 if (item.typeConfig.type === 'search') {
-                    $(item.content).find('input[type=search]').focus();
+                    itemContent.querySelector('input[type=search]').focus();
                 }
             } else {
-                if (item.type === 'search' && $(window).width() > this.config.mobileBreakpoint) {
+                if (item.type === 'search' && window.innerWidth > this.config.mobileBreakpoint) {
                     continue;
                 } else {
-                    $(item.content).slideUp(this.config.slideTime);
-                    $(item.btn).removeClass('active').attr('aria-expanded', 'false');
-                    $('html').removeClass('js-' + item.type + '-active');
+
+                    //$(itemContent).slideUp(this.config.slideTime);
+                    slider.up()
+
+                    itemBtn.classList.remove('active');
+                    itemBtn.setAttribute('aria-expanded', 'false');
+                    document.querySelector('html').classList.remove('js-' + item.type + '-active');
                 }
             }
         }
     };
     // toggles den Content
-    this.toggleContent = function (index) {
+    toggleContent(index) {
         const notClickedItems = this.getIndexArrayOfNotClickedItems(index);
         for (let i = 0; i < notClickedItems.length; i++) {
             this.setVisibleState(notClickedItems[i], false);
@@ -164,7 +198,7 @@ function BsDropdownController(dropdownItems, config) {
         this.updateView();
     };
     // gibt ein array aller Indexe, ausser dem Index des geklickten Items zurück
-    this.getIndexArrayOfNotClickedItems = function (clickedItemIndex) {
+    getIndexArrayOfNotClickedItems(clickedItemIndex) {
         let notClickedItems = [];
         for (let i = 0; i < this.dropdownItems.length; i++) {
             if (i !== clickedItemIndex) {
@@ -174,7 +208,7 @@ function BsDropdownController(dropdownItems, config) {
         return notClickedItems;
     };
     // setzt alle states auf visible: false, view wird aktualisiert
-    this.hideAllDropdowns = function () {
+    hideAllDropdowns() {
         for (let i = 0; i < this.dropdownItems.length; i++) {
             this.setVisibleState(i, false);
         }
@@ -183,35 +217,52 @@ function BsDropdownController(dropdownItems, config) {
         this.toggleBackground();
     };
     // gibt true/false zurück, ob das Element sichtbar ist
-    this.isElementVisible = function (element) {
-        return $(element).is(':visible');
+    isElementVisible(selector) {
+        const element = document.querySelector(selector);
+        return !!(element && (element.offsetWidth || element.offsetHeight || element.getClientRects().length));
     };
     // setzt State für Item
-    this.setVisibleState = function (index, state) {
+    setVisibleState(index, state) {
         this.dropdownItems[index].visible = state;
     };
     // toggles State und Background-State
-    this.toggleVisibleState = function (index) {
+    toggleVisibleState(index) {
         this.dropdownItems[index].visible = !this.dropdownItems[index].visible;
         if (this.dropdownItems[index].typeConfig.hasBackground) {
             this.backgroundVisible = this.dropdownItems[index].visible;
         }
     };
     // zeigt/versteckt den Hintergrund, je nachdem was in der Config der Stand ist
-    this.toggleBackground = function () {
+    toggleBackground() {
         if (this.backgroundVisible) {
-            $(this.config.toolbarBackground).fadeIn(this.config.slideTime);
+            this.fadeIn(document.querySelector(this.config.toolbarBackground), this.config.slideTime);
         } else {
-            $(this.config.toolbarBackground).fadeOut(this.config.slideTime);
+            this.fadeOut(document.querySelector(this.config.toolbarBackground), this.config.slideTime);
         }
     };
     // gibt das letzte fokusierbare Element zurück
-    this.getLastFocusableElement = function (containerClass) {
+    getLastFocusableElement(containerClass) {
         const containerElement = document.querySelector(containerClass);
         const focusableElements = containerElement.querySelectorAll(
-            'a, button, input:not([type="hidden"], textarea, select, details, [tabindex]:not([tabindex="-1"])'
+            'a, button, input:not([type="hidden"]), textarea, select, details, [tabindex]:not([tabindex="-1"])'
         );
         return focusableElements[focusableElements.length - 1];
     };
-    this.init(dropdownItems, config);
+    fadeIn(element, time = 200){
+        element.style.opacity = 0;
+        element.style.display = "block";
+        element.style.transition = `opacity ${time}ms`;
+
+        setTimeout(function() {
+            element.style.opacity = 1;
+        }, 0)
+    };
+    fadeOut(element, time = 200){
+        element.style.transition = `opacity ${time}ms`;
+        element.style.opacity = 0;
+
+        setTimeout(function() {
+            element.style.display = "none"
+        }, time)
+    };
 }
