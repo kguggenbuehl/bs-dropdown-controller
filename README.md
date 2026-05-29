@@ -1,4 +1,4 @@
-# backslash-dropdown-controlles
+# backslash-dropdown-controller
 JS-Modul, welches das Zusammenspiel verschiedener Dropdowns, der Suche und der Mobile-Navigation steuert.
 Was es macht:
 * Es setzt die Skiplinks von Navigation und Suche in der Mobile-Ansicht korrekt
@@ -8,7 +8,7 @@ Was es macht:
 Das `BsDropdownController.js` kann im Footer geladen werden. Die Toolbar kann im custom.js folgendermassen initialisiert werden:
 
 ```
-const bsToolbar = new BsDropdownController(( dropdownItems = [
+const bsToolbar = new BsDropdownController( dropdownItems = [
     {
         type: 'mobilenav',
         btn: '.js-hamburger',
@@ -33,7 +33,7 @@ const bsToolbar = new BsDropdownController(( dropdownItems = [
         content: '.js-dropdown__dropdown',
         visible: false
     }
-]), (config = { mobileBreakpoint: 620, toolbarBackground: '.js-BsDropdownController-bg', slideTime: 200, }));
+], config = { mobileBreakpoint: 620, toolbarBackground: '.js-BsDropdownController-bg', slideTime: 200, });
 ```
 Alle Elemente einer Instanz des 'BsDropdownController' spielen so zusammen, dass andere Dropdowns geschlossen werden, wenn ein anderes geöffnet wird.
 
@@ -57,4 +57,5 @@ Weiter werden ein Button und ein Content erwartet und, ob das Menu/Dropdown beim
 
 ## Versionen
 Es sind bereits verschiedene Versionen im Einsatz, zum Teil customized. 
-* **1.0:** 27.08.2025
+* **1.0:** 27.08.2025 - benötigt jquery
+* **1.1:** 29.05.2026 - kein jquery mehr nötig. fade- und slide-Funktionen sind integriert. Controller als class und nicht mehr als Function.
