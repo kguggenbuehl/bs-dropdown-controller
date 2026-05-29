@@ -157,7 +157,7 @@ class BsDropdownController {
 			const itemContent = document.querySelector(item.content);
 
 			if (item.visible) {
-				this.slideDown(itemContent, 200);
+				this.slideDown(itemContent, this.config.slideTime);
 
 				itemBtn.classList.add("active");
 				itemBtn.setAttribute("aria-expanded", "true");
@@ -170,7 +170,7 @@ class BsDropdownController {
 				if (item.type === "search" && window.innerWidth > this.config.mobileBreakpoint) {
 					continue;
 				} else {
-                    this.slideUp(itemContent, 200)
+                    this.slideUp(itemContent, this.config.slideTime)
 
 					itemBtn.classList.remove("active");
 					itemBtn.setAttribute("aria-expanded", "false");
@@ -259,9 +259,11 @@ class BsDropdownController {
 	}
     // öffnet gegebenes Element als Dropdown/Slider
 	slideDown(element, duration = 200) {
+
 		element.style.removeProperty("display");
 
 		let display = window.getComputedStyle(element).display;
+        let paddingBlock = window.getComputedStyle(element).paddingBlock;
 
 		if (display === "none") {
 			display = "block";
@@ -273,12 +275,14 @@ class BsDropdownController {
 
 		element.style.overflow = "hidden";
 		element.style.height = "0px";
+        element.style.paddingBlock = "0px";
 
 		// Reflow erzwingen
 		element.offsetHeight;
 
-		element.style.transition = `height ${duration}ms ease`;
+		element.style.transition = `height ${duration}ms ease, padding-block ${duration}ms ease`;
 		element.style.height = height + "px";
+        element.style.paddingBlock = paddingBlock;
 
 		window.setTimeout(() => {
 			element.style.removeProperty("height");
@@ -288,20 +292,25 @@ class BsDropdownController {
 	}
     // schliesst gegebenes Element als Dropdown/Slider
 	slideUp(element, duration = 200) {
+
 		element.style.height = element.scrollHeight + "px";
 		element.style.overflow = "hidden";
+
+        let paddingBlock = window.getComputedStyle(element).paddingBlock;
 
 		// Reflow
 		element.offsetHeight;
 
-		element.style.transition = `height ${duration}ms ease`;
+		element.style.transition = `height ${duration}ms ease, padding-block ${duration}ms ease`;
 		element.style.height = "0px";
+        element.style.paddingBlock = "0px"
 
 		window.setTimeout(() => {
 			element.style.display = "none";
 			element.style.removeProperty("height");
 			element.style.removeProperty("overflow");
 			element.style.removeProperty("transition");
+            element.style.paddingBlock = paddingBlock;
 		}, duration);
 	}
 }

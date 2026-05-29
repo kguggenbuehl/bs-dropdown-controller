@@ -40,6 +40,6 @@
 				visible: false,
 			},
 		],
-		config = { mobileBreakpoint: 620 }
+		config = { mobileBreakpoint: 620, slideTime: 2500 }
 	);
 })();
