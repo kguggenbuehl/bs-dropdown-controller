@@ -41,6 +41,8 @@ Als Typen können die `mobilenav` (Skiplink wird angepasst), `search` (Skiplink 
 
 Weiter werden ein Button und ein Content erwartet und, ob das Menu/Dropdown beim Öffnen der Seite bereits offen ist oder nicht.
 
+Beim Tabulieren vom letzten Element des Contents wird der Fokus nur dann zum Button zurückgesetzt, wenn dieser sichtbar ist. Andernfalls gilt die normale Tab-Reihenfolge des Browsers.
+
 Über die Config können kann der Mobile-Breakpoint, Background-Klasse und die SliderTime überschrieben werden.
 * `mobileBreakpoint` definiert, ab wann ein extra Suchbutton für Mobile sichtbar ist.
 * `toolbarBackground` definiert die Klasse, welcher der Background für offene Dropdowns hat.
@@ -59,3 +61,4 @@ Weiter werden ein Button und ein Content erwartet und, ob das Menu/Dropdown beim
 Es sind bereits verschiedene Versionen im Einsatz, zum Teil customized. 
 * **1.0:** 27.08.2025 - benötigt jquery
 * **1.1:** 29.05.2026 - kein jquery mehr nötig. fade- und slide-Funktionen sind integriert. Controller als class und nicht mehr als Function.
+* **1.2:** 29.12.2026 - prüft beim Fokus, ob Toggle sichtbar ist

@@ -1,4 +1,4 @@
-// Version 1.1
+// Version 1.2
 class BsDropdownController {
 	static DEFAULT_CONFIG = {
 		toolbarBackground: ".js-BsDropdownController-bg",
@@ -84,7 +84,7 @@ class BsDropdownController {
 						return false;
 					}
 					if (!e.shiftKey && e.key === "Tab") {
-						if (e.target === this.getLastFocusableElement(this.dropdownItems[index].content)) {
+						if (e.target === this.getLastFocusableElement(this.dropdownItems[index].content) && this.isElementVisible(this.dropdownItems[index].btn)) {
 							e.preventDefault();
 							document.querySelector(this.dropdownItems[index].btn).focus();
 							return false;
