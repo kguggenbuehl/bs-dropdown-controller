@@ -1,4 +1,4 @@
-// Version 1.2
+// Version 1.3
 class BsDropdownController {
 	static DEFAULT_CONFIG = {
 		toolbarBackground: ".js-BsDropdownController-bg",

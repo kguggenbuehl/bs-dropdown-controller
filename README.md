@@ -67,3 +67,4 @@ Es sind bereits verschiedene Versionen im Einsatz, zum Teil customized.
 * **1.0:** 27.08.2025 - benötigt jquery
 * **1.1:** 29.05.2026 - kein jquery mehr nötig. fade- und slide-Funktionen sind integriert. Controller als class und nicht mehr als Function.
 * **1.2:** 29.12.2026 - prüft beim Fokus, ob Toggle sichtbar ist
+* **1.3:** 30.12.2026 - durch Copilot vorgeschlagene Verbesserungen eingeführt: dropdown-focus und animation-handling, tests.
