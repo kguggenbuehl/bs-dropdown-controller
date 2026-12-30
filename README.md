@@ -42,11 +42,16 @@ Als Typen können die `mobilenav` (Skiplink wird angepasst), `search` (Skiplink 
 Weiter werden ein Button und ein Content erwartet und, ob das Menu/Dropdown beim Öffnen der Seite bereits offen ist oder nicht.
 
 Beim Tabulieren vom letzten Element des Contents wird der Fokus nur dann zum Button zurückgesetzt, wenn dieser sichtbar ist. Andernfalls gilt die normale Tab-Reihenfolge des Browsers.
+Deaktivierte, ausgeblendete und aus der Tab-Reihenfolge entfernte Elemente werden dabei übersprungen; enthält der Content kein erreichbares Element, bleibt die normale Tab-Reihenfolge erhalten.
+Beim Schliessen mit Escape wird der Fokus nur dann zum Button zurückgesetzt, wenn dieser sichtbar ist.
 
 Über die Config können kann der Mobile-Breakpoint, Background-Klasse und die SliderTime überschrieben werden.
 * `mobileBreakpoint` definiert, ab wann ein extra Suchbutton für Mobile sichtbar ist.
 * `toolbarBackground` definiert die Klasse, welcher der Background für offene Dropdowns hat.
 * `slideTime` definiert die Zeit, welche ein Dropdown zum Öffnen benötigt.
+
+## Tests
+Für die Unit- und Browser-Tests zuerst `npm ci` und `npx playwright install chromium` ausführen. Anschliessend startet `npm test` beide Testsuiten; `npm run test:browser` startet nur die Browser-Tests.
 
 ## Eingesetzt unter anderem bei:
 * Brugg

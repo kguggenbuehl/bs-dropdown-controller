@@ -43,6 +43,8 @@ build/Release
 
 # Dependency directories
 node_modules/
+test-results/
+playwright-report/
 jspm_packages/
 
 # TypeScript v1 declaration files

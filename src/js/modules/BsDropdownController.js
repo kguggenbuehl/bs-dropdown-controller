@@ -21,6 +21,8 @@ class BsDropdownController {
 		this.backgroundVisible = false;
 		this.backgroundAdded = false;
 		this.dropdownItems = [];
+		this.slideAnimations = new WeakMap();
+		this.fadeAnimations = new WeakMap();
 
 		// initialisiert BsDropdownController-Instanz
 		if (dropdownItems) {
@@ -80,7 +82,9 @@ class BsDropdownController {
 				item.addEventListener("keydown", (e) => {
 					if (e.key === "Escape") {
 						this.hideAllDropdowns();
-						document.querySelector(this.dropdownItems[index].btn).focus();
+						if (this.isElementVisible(this.dropdownItems[index].btn)) {
+							itemBtn.focus();
+						}
 						return false;
 					}
 					if (!e.shiftKey && e.key === "Tab") {
@@ -92,9 +96,12 @@ class BsDropdownController {
 					}
 					if (e.shiftKey && e.key === "Tab") {
 						if (e.target.classList.contains(this.dropdownItems[index].btn.substring(1)) && this.isElementVisible(this.dropdownItems[index].content)) {
-							e.preventDefault();
-							this.getLastFocusableElement(this.dropdownItems[index].content).focus();
-							return false;
+							const lastFocusableElement = this.getLastFocusableElement(this.dropdownItems[index].content);
+							if (lastFocusableElement) {
+								e.preventDefault();
+								lastFocusableElement.focus();
+								return false;
+							}
 						}
 					}
 				});
@@ -211,7 +218,8 @@ class BsDropdownController {
 	// gibt true/false zurück, ob das Element sichtbar ist
 	isElementVisible(selector) {
 		const element = document.querySelector(selector);
-		return !!(element && (element.offsetWidth || element.offsetHeight || element.getClientRects().length));
+		return !!(element && window.getComputedStyle(element).visibility === "visible" &&
+			(element.offsetWidth || element.offsetHeight || element.getClientRects().length));
 	}
 	// setzt State für Item
 	setVisibleState(index, state) {
@@ -226,6 +234,9 @@ class BsDropdownController {
 	}
 	// zeigt/versteckt den Hintergrund, je nachdem was in der Config der Stand ist
 	toggleBackground() {
+		if (!this.backgroundAdded) {
+			return;
+		}
 		if (this.backgroundVisible) {
 			this.fadeIn(document.querySelector(this.config.toolbarBackground), this.config.slideTime);
 		} else {
@@ -235,41 +246,75 @@ class BsDropdownController {
 	// gibt das letzte fokusierbare Element zurück
 	getLastFocusableElement(containerClass) {
 		const containerElement = document.querySelector(containerClass);
-		const focusableElements = containerElement.querySelectorAll('a, button, input:not([type="hidden"]), textarea, select, details, [tabindex]:not([tabindex="-1"])');
-		return focusableElements[focusableElements.length - 1];
+		const candidates = containerElement.querySelectorAll('a[href], area[href], button, input, textarea, select, summary, iframe, object, embed, audio[controls], video[controls], [contenteditable], [tabindex]');
+		const getTabIndex = (element) => element.isContentEditable && !element.hasAttribute("tabindex") && !element.parentElement.isContentEditable
+			? 0 : element.tabIndex;
+		const isFocusable = (element) => getTabIndex(element) >= 0 && !element.matches(':disabled, input[type="hidden"]') &&
+			!element.closest("[inert]") && element.getClientRects().length && window.getComputedStyle(element).visibility === "visible";
+		let lastFocusableElement;
+		let lastTabIndex;
+		for (const element of candidates) {
+			if (!isFocusable(element)) {
+				continue;
+			}
+			if (element.type === "radio" && element.name) {
+				const group = Array.from(element.getRootNode().querySelectorAll('input[type="radio"]'))
+					.filter((radio) => radio.name === element.name && radio.form === element.form && isFocusable(radio));
+				if (element !== (group.find((radio) => radio.checked) || group[0])) {
+					continue;
+				}
+			}
+			const tabIndex = getTabIndex(element);
+			if (!lastFocusableElement || tabIndex === 0 || (lastTabIndex > 0 && tabIndex >= lastTabIndex)) {
+				lastFocusableElement = element;
+				lastTabIndex = tabIndex;
+			}
+		}
+		return lastFocusableElement;
 	}
     // faded gegebenes Element ein
 	fadeIn(element, duration = 200) {
+		window.clearTimeout(this.fadeAnimations.get(element));
 		element.style.opacity = 0;
 		element.style.display = "block";
 		element.style.transition = `opacity ${duration}ms`;
 
-		window.setTimeout(function () {
+		const timeoutId = window.setTimeout(() => {
 			element.style.opacity = 1;
+			this.fadeAnimations.delete(element);
 		}, 0);
+		this.fadeAnimations.set(element, timeoutId);
 	}
     // faded gegebenes Element aus
 	fadeOut(element, duration = 200) {
+		window.clearTimeout(this.fadeAnimations.get(element));
 		element.style.transition = `opacity ${duration}ms`;
 		element.style.opacity = 0;
 
-		window.setTimeout(function () {
+		const timeoutId = window.setTimeout(() => {
 			element.style.display = "none";
+			this.fadeAnimations.delete(element);
 		}, duration);
+		this.fadeAnimations.set(element, timeoutId);
 	}
     // öffnet gegebenes Element als Dropdown/Slider
 	slideDown(element, duration = 200) {
-
+		const previousAnimation = this.slideAnimations.get(element);
+		if (previousAnimation) {
+			window.clearTimeout(previousAnimation.timeoutId);
+		}
+		element.style.transition = "none";
 		element.style.removeProperty("display");
 
 		let display = window.getComputedStyle(element).display;
-        let paddingBlock = window.getComputedStyle(element).paddingBlock;
+		const paddingBlock = previousAnimation ? previousAnimation.paddingBlock : window.getComputedStyle(element).paddingBlock;
 
 		if (display === "none") {
 			display = "block";
 		}
 
 		element.style.display = display;
+		element.style.paddingBlock = paddingBlock;
 
 		const height = element.scrollHeight;
 
@@ -284,19 +329,24 @@ class BsDropdownController {
 		element.style.height = height + "px";
         element.style.paddingBlock = paddingBlock;
 
-		window.setTimeout(() => {
+		const timeoutId = window.setTimeout(() => {
 			element.style.removeProperty("height");
 			element.style.removeProperty("overflow");
 			element.style.removeProperty("transition");
+			this.slideAnimations.delete(element);
 		}, duration);
+		this.slideAnimations.set(element, { timeoutId, paddingBlock });
 	}
     // schliesst gegebenes Element als Dropdown/Slider
 	slideUp(element, duration = 200) {
-
+		const previousAnimation = this.slideAnimations.get(element);
+		if (previousAnimation) {
+			window.clearTimeout(previousAnimation.timeoutId);
+		}
+		const paddingBlock = previousAnimation ? previousAnimation.paddingBlock : window.getComputedStyle(element).paddingBlock;
+		element.style.transition = "none";
 		element.style.height = element.scrollHeight + "px";
 		element.style.overflow = "hidden";
-
-        let paddingBlock = window.getComputedStyle(element).paddingBlock;
 
 		// Reflow
 		element.offsetHeight;
@@ -305,12 +355,14 @@ class BsDropdownController {
 		element.style.height = "0px";
         element.style.paddingBlock = "0px"
 
-		window.setTimeout(() => {
+		const timeoutId = window.setTimeout(() => {
 			element.style.display = "none";
 			element.style.removeProperty("height");
 			element.style.removeProperty("overflow");
 			element.style.removeProperty("transition");
             element.style.paddingBlock = paddingBlock;
+			this.slideAnimations.delete(element);
 		}, duration);
+		this.slideAnimations.set(element, { timeoutId, paddingBlock });
 	}
 }
